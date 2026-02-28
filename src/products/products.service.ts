@@ -42,11 +42,12 @@ export class ProductsService {
     return product;
   }
 
-  remove(id: number): void {
+  remove(id: number): Product[] {
     const index = this.products.findIndex((p) => p.id === id);
     if (index === -1) {
       throw new NotFoundException(`Product with id ${id} not found`);
     }
     this.products.splice(index, 1);
+    return this.products;
   }
 }
