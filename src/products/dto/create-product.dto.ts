@@ -1,6 +1,8 @@
+import { IsNumber, IsString, IsUrl } from "class-validator";
+
 export class CreateProductDto {
-	name!: string;
-	description!: string;
-	price!: number;
-	imageUrl!: string;
+	@IsString() name;
+	@IsString() description;
+	@IsNumber() price;
+	@IsUrl() imageUrl;
 }
