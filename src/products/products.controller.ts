@@ -1,17 +1,19 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus, NotFoundException, UseGuards } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { DeleteProductDto } from './dto/delete-product.dto';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 
 @Controller('products')
+@UseGuards(JwtAuthGuard)
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  create(@Body() createProductDto: CreateProductDto) {
+  async create(@Body() createProductDto: CreateProductDto) {
     try {
-      const product = this.productsService.create(createProductDto);
+      const product = await this.productsService.create(createProductDto);
       return { success: true, data: product };
     } catch (err) {
       throw err;
@@ -19,15 +21,15 @@ export class ProductsController {
   }
 
   @Get()
-  findAll() {
-    const products = this.productsService.findAll();
+  async findAll() {
+    const products = await this.productsService.findAll();
     return { success: true, data: products };
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     try {
-      const product = this.productsService.findOne(+id);
+      const product = await this.productsService.findOne(+id);
       return { success: true, data: product };
     } catch (err) {
       if (err instanceof NotFoundException) {
@@ -38,9 +40,9 @@ export class ProductsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
+  async update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
     try {
-      const product = this.productsService.update(+id, updateProductDto);
+      const product = await this.productsService.update(+id, updateProductDto);
       return { success: true, data: product };
     } catch (err) {
       if (err instanceof NotFoundException) {
@@ -51,9 +53,9 @@ export class ProductsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string, @Body() _body?: DeleteProductDto) {
+  async remove(@Param('id') id: string, @Body() _body?: DeleteProductDto) {
     try {
-      this.productsService.remove(+id);
+      await this.productsService.remove(+id);
       return { success: true };
     } catch (err) {
       if (err instanceof NotFoundException) {
