@@ -1,4 +1,5 @@
-import { IsNumber, IsString, IsUrl, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
 
 export class CreateProductDto {
 	@IsString()
@@ -9,6 +10,10 @@ export class CreateProductDto {
 
 	@IsNumber()
 	price!: number;
+
+	@Type(() => Number)
+	@IsInt()
+	categoryId!: number;
 
 	@IsOptional()
 	@IsNumber()

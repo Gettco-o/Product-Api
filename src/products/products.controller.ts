@@ -1,9 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus, NotFoundException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, NotFoundException, Param, Patch, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { DeleteProductDto } from './dto/delete-product.dto';
-import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('products')
 @UseGuards(JwtAuthGuard)
@@ -11,9 +11,16 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  async create(@Body() createProductDto: CreateProductDto) {
+  async create(@Body() createProductDto: CreateProductDto, @Req() req: { user?: { id?: number; userId?: number } }) {
     try {
-      const product = await this.productsService.create(createProductDto);
+      const authenticatedUser = req.user;
+      const ownerId = authenticatedUser?.id ?? authenticatedUser?.userId;
+
+      if (!ownerId) {
+        throw new UnauthorizedException('Authenticated user not found');
+      }
+
+      const product = await this.productsService.create(createProductDto, ownerId);
       return { success: true, data: product };
     } catch (err) {
       throw err;

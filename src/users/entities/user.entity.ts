@@ -18,7 +18,7 @@ export class User {
   @Column()
   phoneNumber!: string;
 
-  @Column()
+  @Column({ select: false })
   password!: string;
 
   @OneToMany(() => Product, (product) => product.owner)

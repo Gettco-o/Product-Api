@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity()
 export class Product {
@@ -23,6 +24,9 @@ export class Product {
 
 	@ManyToOne(() => User, (user) => user.products, { nullable: true, onDelete: 'SET NULL' })
 	owner?: User;
+
+	@ManyToOne(() => Category, (category) => category.products, { nullable: true, onDelete: 'RESTRICT' })
+	category?: Category;
 
 	@CreateDateColumn()
 	createdAt!: Date;
